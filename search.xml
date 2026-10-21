@@ -4,6 +4,39 @@
   
     
     <entry>
+      <title>Obsidian多库管理GUI工作台复盘</title>
+      <link href="/ji-zhu-fen-xiang-obsidian-duo-ku-guan-li-gui-gong-zuo-tai-fu-pan.html"/>
+      <url>/ji-zhu-fen-xiang-obsidian-duo-ku-guan-li-gui-gong-zuo-tai-fu-pan.html</url>
+      
+        <content type="html"><![CDATA[<link rel="stylesheet" class="aplayer-secondary-style-marker" href="\assets\css\APlayer.min.css"><script src="\assets\js\APlayer.min.js" class="aplayer-secondary-script-marker"></script><h1 id="Obsidian多库管理GUI工作台复盘"><a href="#Obsidian多库管理GUI工作台复盘" class="headerlink" title="Obsidian多库管理GUI工作台复盘"></a>Obsidian多库管理GUI工作台复盘</h1><p>我一开始没想着做什么插件，就是单纯想用 Obsidian 管好自己的知识。</p><p>但用着用着，两件事越来越不对劲。第一，我的知识天然分了好几摊——笔记、AI 素材、公开要发出去的内容，它们不该搅在一起，所以我开了好几个库。第二，Obsidian 一个窗口只能开一个库，想翻一眼别的库，就得切窗口、等加载、再切回来。库越多，不能在一个界面查看预览，就显得有些繁琐。</p><p>于是我动了个念头：能不能在 Obsidian 上，自己动手做一块<strong>图形化的工作台界面</strong>？一个能同时把多个库都管起来的 GUI，让我不切窗口就能浏览、预览、编辑所有库的东西。</p><p>这个念头最后落地成了 <strong>Vault Workbench</strong>——一个把「浏览、预览、编辑所有库」塞进一块面板的插件。它最近刚通过社区插件目录的自动化审核，正式上架。这篇文章就是一次完整复盘，从我为什么要做它讲起，到上架，中间踩过的坑我尽量都摊开讲。</p><blockquote><p>这是篇复盘，不是教程。想装的话，插件市场搜「Vault Workbench」就有，源码在 <a href="https://github.com/Bevis23/vault-hub" target="_blank" rel="noopener">GitHub：Bevis23/vault-hub</a>。</p></blockquote><h2 id="一、先把痛点拆成四件事"><a href="#一、先把痛点拆成四件事" class="headerlink" title="一、先把痛点拆成四件事"></a>一、先把痛点拆成四件事</h2><p>动手之前，我先想清楚这块工作台到底要什么。四件事，一件不能少：</p><ol><li><strong>核心需求</strong>：一个 GUI 界面里，浏览、预览、编辑多个本地库，不切窗口。</li><li><strong>约束需求</strong>：各库数据完全隔离，谁也不能污染谁。</li><li><strong>特色需求</strong>：切到某个库时，插件自动把「自己」部署过去，不用手动装。</li><li><strong>体验需求</strong>：界面得精致，交互得顺，还得跟着 Obsidian 的暗色/亮色主题走。</li></ol><p>第四件事其实最难，也最容易被技术人忽略。我一开始没当回事，后来被主题兼容教育了好几次。</p><h2 id="二、最硬的骨头：跨库文件怎么读"><a href="#二、最硬的骨头：跨库文件怎么读" class="headerlink" title="二、最硬的骨头：跨库文件怎么读"></a>二、最硬的骨头：跨库文件怎么读</h2><p>Obsidian 的 API 是有边界的。<code>app.vault</code> 看得到、摸得着的，只有<strong>当前打开的那个库</strong>。你想读写另一个库的文件，官方 API 帮不上忙，得自己想办法。</p><p>我最后走的是「自己直接读文件系统」这条路：</p><ul><li>用 Node 的 <code>fs</code> 去读写别的库的 <code>.md</code>，<strong>原子写</strong>，改到一半出错不会写坏文件。</li><li>但<strong>移动、重命名、删除，一律交回给库自己的 <code>fileManager</code></strong>——因为自己 <code>fs</code> 挪文件，<code>[[双链]]</code> 不会跟着更新，回收站策略也会失效。</li></ul><p>这里有个特别容易翻车的细节，我记一下：删除别的库的文件，不能真删，得先挪进那个库自己的 <code>.trash/</code>，还要在 <code>.trash/.vwb-trash.json</code> 里记一条「回收站名字 → 原路径」的映射，<strong>原路径必须落盘</strong>。不然 Obsidian 一重启，回收站里那个文件就还原不回去了。</p><blockquote><p>一句话总结：读和写正文，自己来；动结构，交给库自己。边界划清楚，后面才不出岔子。</p></blockquote><p>隔离这件事，本质不是「加密」那种隔离，而是<strong>别在库之间搞破坏</strong>。我的红线很早就定死了：不自动合并库、不帮用户同步、不做跨库双链、不做跨库移动。这四条，全是拿「笔记完整性」换「一时方便」的买卖，不划算。</p><h2 id="三、切库自动装自己，是护城河也是坑"><a href="#三、切库自动装自己，是护城河也是坑" class="headerlink" title="三、切库自动装自己，是护城河也是坑"></a>三、切库自动装自己，是护城河也是坑</h2><p>这个能力算是我觉得最拿得出手的：右键一个库 → 「切换到此库」，插件会<strong>先把自己装进那个库，再跳过去</strong>。切过去照样有工作台，而不是一个裸库。</p><p>但「装自己」这套逻辑，踩的坑全在细节里：</p><ul><li>顺序铁律：<strong>先部署成功，再跳转</strong>。部署失败直接 return，绝不跳——跳过去是个没有工作台的裸库，用户一脸懵。</li><li>跳转要用 <code>obsidian://open?path=</code>，不能用 <code>?vault=库名</code>。后者同名库会跳错，还会凭空建一个空库出来。</li><li>只在「已经确认是 Obsidian 库」的文件夹里自部署，判据是有没有 <code>.obsidian</code> 目录。不能凭感觉往任意文件夹里塞东西。</li><li>目标库的 <code>community-plugins.json</code> 有数组、对象两种格式，都得兼容。</li></ul><p>还有一条躲不掉的：每个库第一次进，用户得手动关一次「受限模式」。这是 Obsidian 的安全设计，插件没法预置，只能在提示里写清楚。</p><h2 id="四、UI-是磨出来的，不是写出来的"><a href="#四、UI-是磨出来的，不是写出来的" class="headerlink" title="四、UI 是磨出来的，不是写出来的"></a>四、UI 是磨出来的，不是写出来的</h2><p>工作台的布局是左中右三段：左库导航、中文件区、右预览面板。文件区有网格/列表双视图，支持多选批量操作、框选、空白处右键；预览面板能看图、看 PDF、看音视频。</p><p>但真正磨人的是 CSS。我踩得最疼的坑，是<strong>层叠上下文</strong>：</p><ul><li><code>filter</code>、<code>backdrop-filter</code>、<code>transform</code>、<code>will-change</code>，这四样东西都会偷偷生成一个层叠上下文，里面的 <code>z-index</code> 写得再大也出不去。</li><li>更坑的是，<strong>被盖住的元素，同时也收不到点击</strong>。弹层点了没反应，第一反应是去改业务逻辑，其实往往是层没压住。</li></ul><p>这类问题我前后踩了四次，症状清一色「弹层被盖住 / 点了没反应」。最后总结成一句铁律记进项目文档：先怀疑层没压住，别急着改逻辑。</p><p>样式兼容这块，我的选择是<strong>用 Obsidian 的原生 CSS 变量，不硬编码颜色</strong>。这样用户换主题，界面跟着换肤，不用我维护一套独立皮肤。</p><h2 id="五、上架，比想象中更严格"><a href="#五、上架，比想象中更严格" class="headerlink" title="五、上架，比想象中更严格"></a>五、上架，比想象中更严格</h2><p>版本管理我用语义化版本，<code>manifest.json</code> 的 <code>version</code> → <code>CHANGELOG</code> → <code>versions.json</code> 三处必须同步，漏一处就出乱子。提交社区插件目录要 PR 到 obsidian-releases 仓库，然后等自动化安全审核。</p><p>审核比我以为的严，也逼我学了不少「隐性规范」：</p><ul><li>manifest 的 <code>id</code> 只能是小写字母加连字符，<strong>不能含 <code>obsidian</code></strong>；<code>name</code> 不能含 <code>Obsidian</code>；<code>description</code> 不能以插件名开头，还必须以 <code>.</code>/<code>!</code>/<code>?</code> 结尾。</li><li>描述里不能写「this plugin / the plugin」这种自我指代——会被判 Warning，得直接描述功能。</li><li>README 得有足够比例的英文，否则被判 “no English text”。我最后把 README 拆成了英文门面 + 中文完整文档。</li></ul><p>审核报的 CSS Warning（<code>!important</code> × 7、<code>:has</code> × 5）我一条条评估过，最后保留了——<code>!important</code> 是用来压过 Obsidian 自身层级的，<code>:has</code> 是做文件夹卡差异化样式的，改别的方式风险大于收益。</p><h2 id="六、回头看，值不值"><a href="#六、回头看，值不值" class="headerlink" title="六、回头看，值不值"></a>六、回头看，值不值</h2><p>这个项目逼我把一套完整流程走了一遍：需求 → 设计 → 模块化开发 → 多场景测试 → 上架。几个以前只在「听说」层面的事，现在是真的做过了——开源项目的发布规范、社区审核的隐性规则、CSS 层叠上下文的坑、跨文件系统读写的边界。</p><p>如果说有什么最想留给自己、也留给你的一句话，是这句：</p><blockquote><p>写插件不难，难的是把「边界」想清楚——哪些交给自己，哪些交回给宿主，哪些干脆不做。边界清楚了，坑才绕得开。</p></blockquote><hr><p><em>源码与最新进度都在 <a href="https://github.com/Bevis23/vault-hub" target="_blank" rel="noopener">GitHub：Bevis23/vault-hub</a>，欢迎 star 和提 issue。</em></p>]]></content>
+      
+      
+      <categories>
+          
+          <category> 技术开发 </category>
+          
+      </categories>
+      
+      
+        <tags>
+            
+            <tag> 经验总结 </tag>
+            
+            <tag> Obsidian </tag>
+            
+            <tag> 插件开发 </tag>
+            
+            <tag> 开源 </tag>
+            
+            <tag> 复盘 </tag>
+            
+        </tags>
+      
+    </entry>
+    
+    
+    
+    <entry>
       <title>让 AI Skill 在多个 Agent 之间共享</title>
       <link href="/ai-skill-share-across-agents.html"/>
       <url>/ai-skill-share-across-agents.html</url>
@@ -57,11 +90,11 @@
             
             <tag> 实战教程 </tag>
             
-            <tag> Prompt </tag>
-            
             <tag> Skill </tag>
             
             <tag> 工作流 </tag>
+            
+            <tag> Prompt </tag>
             
         </tags>
       
@@ -88,9 +121,9 @@
             
             <tag> 随笔 </tag>
             
-            <tag> 生活记录 </tag>
-            
             <tag> 认知 </tag>
+            
+            <tag> 生活记录 </tag>
             
         </tags>
       
@@ -1055,11 +1088,11 @@
       
         <tags>
             
-            <tag> 教程 </tag>
-            
             <tag> Git </tag>
             
             <tag> 版本控制 </tag>
+            
+            <tag> 教程 </tag>
             
         </tags>
       
@@ -1415,11 +1448,11 @@
       
         <tags>
             
+            <tag> 教程 </tag>
+            
             <tag> 服务器 </tag>
             
             <tag> Linux </tag>
-            
-            <tag> 教程 </tag>
             
             <tag> Samba </tag>
             
@@ -1446,13 +1479,13 @@
       
         <tags>
             
+            <tag> 教程 </tag>
+            
             <tag> 宝塔 </tag>
             
             <tag> 服务器 </tag>
             
             <tag> Linux </tag>
-            
-            <tag> 教程 </tag>
             
         </tags>
       
@@ -1568,9 +1601,9 @@
       
         <tags>
             
-            <tag> 随笔 </tag>
-            
             <tag> 阅读感想 </tag>
+            
+            <tag> 随笔 </tag>
             
         </tags>
       
@@ -1657,9 +1690,9 @@
       
         <tags>
             
-            <tag> 随笔 </tag>
-            
             <tag> 阅读感想 </tag>
+            
+            <tag> 随笔 </tag>
             
             <tag> 梦想 </tag>
             

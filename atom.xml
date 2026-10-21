@@ -6,7 +6,7 @@
   <link href="/atom.xml" rel="self"/>
   
   <link href="https://miyi23.top/"/>
-  <updated>2026-10-09T04:41:59.900Z</updated>
+  <updated>2026-10-21T03:02:16.307Z</updated>
   <id>https://miyi23.top/</id>
   
   <author>
@@ -15,6 +15,40 @@
   </author>
   
   <generator uri="http://hexo.io/">Hexo</generator>
+  
+  <entry>
+    <title>Obsidian多库管理GUI工作台复盘</title>
+    <link href="https://miyi23.top/ji-zhu-fen-xiang-obsidian-duo-ku-guan-li-gui-gong-zuo-tai-fu-pan.html"/>
+    <id>https://miyi23.top/ji-zhu-fen-xiang-obsidian-duo-ku-guan-li-gui-gong-zuo-tai-fu-pan.html</id>
+    <published>2026-10-20T15:37:37.000Z</published>
+    <updated>2026-10-21T03:02:16.307Z</updated>
+    
+    <summary type="html">
+    
+      
+      
+        
+        
+          &lt;link rel=&quot;stylesheet&quot; class=&quot;aplayer-secondary-style-marker&quot; href=&quot;&#92;assets&#92;css&#92;APlayer.min.css&quot;&gt;&lt;script src=&quot;&#92;assets&#92;js&#92;APlayer.min.js&quot;
+        
+      
+    
+    </summary>
+    
+      <category term="技术开发" scheme="https://miyi23.top/categories/%E6%8A%80%E6%9C%AF%E5%BC%80%E5%8F%91/"/>
+    
+    
+      <category term="经验总结" scheme="https://miyi23.top/tags/%E7%BB%8F%E9%AA%8C%E6%80%BB%E7%BB%93/"/>
+    
+      <category term="Obsidian" scheme="https://miyi23.top/tags/Obsidian/"/>
+    
+      <category term="插件开发" scheme="https://miyi23.top/tags/%E6%8F%92%E4%BB%B6%E5%BC%80%E5%8F%91/"/>
+    
+      <category term="开源" scheme="https://miyi23.top/tags/%E5%BC%80%E6%BA%90/"/>
+    
+      <category term="复盘" scheme="https://miyi23.top/tags/%E5%A4%8D%E7%9B%98/"/>
+    
+  </entry>
   
   <entry>
     <title>让 AI Skill 在多个 Agent 之间共享</title>
@@ -76,11 +110,11 @@
     
       <category term="实战教程" scheme="https://miyi23.top/tags/%E5%AE%9E%E6%88%98%E6%95%99%E7%A8%8B/"/>
     
-      <category term="Prompt" scheme="https://miyi23.top/tags/Prompt/"/>
-    
       <category term="Skill" scheme="https://miyi23.top/tags/Skill/"/>
     
       <category term="工作流" scheme="https://miyi23.top/tags/%E5%B7%A5%E4%BD%9C%E6%B5%81/"/>
+    
+      <category term="Prompt" scheme="https://miyi23.top/tags/Prompt/"/>
     
   </entry>
   
@@ -108,9 +142,9 @@
     
       <category term="随笔" scheme="https://miyi23.top/tags/%E9%9A%8F%E7%AC%94/"/>
     
-      <category term="生活记录" scheme="https://miyi23.top/tags/%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95/"/>
-    
       <category term="认知" scheme="https://miyi23.top/tags/%E8%AE%A4%E7%9F%A5/"/>
+    
+      <category term="生活记录" scheme="https://miyi23.top/tags/%E7%94%9F%E6%B4%BB%E8%AE%B0%E5%BD%95/"/>
     
   </entry>
   
@@ -325,7 +359,7 @@
     <link href="https://miyi23.top/shu-fen-github-cang-ku-tan-suo-fen-xi.html"/>
     <id>https://miyi23.top/shu-fen-github-cang-ku-tan-suo-fen-xi.html</id>
     <published>2023-11-01T11:11:21.000Z</published>
-    <updated>2026-10-09T04:42:00.000Z</updated>
+    <updated>2026-10-21T03:02:03.642Z</updated>
     
     <summary type="html">
     
@@ -595,38 +629,6 @@
       <category term="Matplotlib" scheme="https://miyi23.top/tags/Matplotlib/"/>
     
       <category term="数据可视化" scheme="https://miyi23.top/tags/%E6%95%B0%E6%8D%AE%E5%8F%AF%E8%A7%86%E5%8C%96/"/>
-    
-  </entry>
-  
-  <entry>
-    <title>python数据分析-pandas</title>
-    <link href="https://miyi23.top/shu-fen-pandas.html"/>
-    <id>https://miyi23.top/shu-fen-pandas.html</id>
-    <published>2023-10-13T12:11:11.000Z</published>
-    <updated>2026-10-09T04:42:00.032Z</updated>
-    
-    <summary type="html">
-    
-      
-      
-        
-        
-          &lt;link rel=&quot;stylesheet&quot; class=&quot;aplayer-secondary-style-marker&quot; href=&quot;&#92;assets&#92;css&#92;APlayer.min.css&quot;&gt;&lt;script src=&quot;&#92;assets&#92;js&#92;APlayer.min.js&quot;
-        
-      
-    
-    </summary>
-    
-      <category term="技术开发" scheme="https://miyi23.top/categories/%E6%8A%80%E6%9C%AF%E5%BC%80%E5%8F%91/"/>
-    
-    
-      <category term="教程" scheme="https://miyi23.top/tags/%E6%95%99%E7%A8%8B/"/>
-    
-      <category term="数据分析" scheme="https://miyi23.top/tags/%E6%95%B0%E6%8D%AE%E5%88%86%E6%9E%90/"/>
-    
-      <category term="Python" scheme="https://miyi23.top/tags/Python/"/>
-    
-      <category term="Pandas" scheme="https://miyi23.top/tags/Pandas/"/>
     
   </entry>
   
