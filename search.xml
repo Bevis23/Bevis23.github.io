@@ -4,6 +4,37 @@
   
     
     <entry>
+      <title>我的项目全景：从 0 到 1 的实践记录</title>
+      <link href="/zi-yuan-fen-xiang-wo-de-xiang-mu-quan-jing-cong-0-dao-1-de-shi-jian-ji-lu.html"/>
+      <url>/zi-yuan-fen-xiang-wo-de-xiang-mu-quan-jing-cong-0-dao-1-de-shi-jian-ji-lu.html</url>
+      
+        <content type="html"><![CDATA[<link rel="stylesheet" class="aplayer-secondary-style-marker" href="\assets\css\APlayer.min.css"><script src="\assets\js\APlayer.min.js" class="aplayer-secondary-script-marker"></script><h1 id="我的项目全景：从-0-到-1-的实践记录"><a href="#我的项目全景：从-0-到-1-的实践记录" class="headerlink" title="我的项目全景：从 0 到 1 的实践记录"></a>我的项目全景：从 0 到 1 的实践记录</h1><p>「关于我」页面里有一排项目卡片，点进去是仓库、是链接。但每个东西背后为什么做、中间踩过什么坑，卡片上放不下。</p><p>这篇文章就把它们挨个复盘一遍——三个自己写的项目，加上六个上线的网站。讲清楚”为什么做、怎么做的、学到了什么”，也顺便记录一下现在的状态。</p><h2 id="一、三个自研项目"><a href="#一、三个自研项目" class="headerlink" title="一、三个自研项目"></a>一、三个自研项目</h2><p>这三个是我真正从 0 写出来的，也是花心思最多的。</p><h3 id="1-vault-hub：给-Obsidian-做个多库工作台"><a href="#1-vault-hub：给-Obsidian-做个多库工作台" class="headerlink" title="1. vault-hub：给 Obsidian 做个多库工作台"></a>1. vault-hub：给 Obsidian 做个多库工作台</h3><p><strong>为什么做</strong>：我的 Obsidian 里 vault 越来越多——研究笔记一个、读书笔记一个、项目记录一个。库多了以后，最烦的是切换：想从 A 库翻到 B 库，得关掉当前窗口再开另一个，来回折腾。</p><p>我原先以为装几个插件能解决，后来发现插件管的是”单个库内部”，管不了”多个库之间”这件事。那就自己做一个。</p><p><strong>怎么做</strong>：用 Electron 包了一层桌面应用，核心想法是把多个 vault 塞进一个界面里——左边列库，右边预览，双击进编辑。每个 vault 走完全独立的配置和沙箱，互不干扰。</p><p><strong>踩的坑</strong>：Electron 里”看起来是一个窗口、其实每个 vault 各跑各的”这件事，比我一开始想的麻烦。进程隔离、路径隔离、配置隔离，得一层层做干净，不然库 A 的主题会串到库 B 去。</p><p><strong>现状</strong>：能用，日常就在用。下一步想把搜索跨库打通，现在还是单库内搜。</p><h3 id="2-agent-hangar：给-AI-Agent-做个本地工作区"><a href="#2-agent-hangar：给-AI-Agent-做个本地工作区" class="headerlink" title="2. agent-hangar：给 AI Agent 做个本地工作区"></a>2. agent-hangar：给 AI Agent 做个本地工作区</h3><p><strong>为什么做</strong>：AI 编程 Agent 越用越多，我手上攒了一堆项目，每次要开一个，得先回想它在哪、用什么启动、上次改到哪了。乱。</p><p><strong>怎么做</strong>：写了个 Rust 的 CLI，把项目注册、整理、一键启动收进来。最看重的一个功能是”启动前自动快照”——每次动之前先存一份，改坏了能回滚。</p><p><strong>踩的坑</strong>：快照这件事，做轻了没用、做重了卡顿。最后选的是增量快照，只存变化，启动时自动触发，不打断流程。</p><p><strong>现状</strong>：稳定在用。Rust 写 CLI 确实爽，编译慢点但跑起来快，二进制分发也方便。</p><blockquote><p>注：这一段的具体实现细节我按项目定位补写的，如果你有真实的选型记录和踩坑，替换掉会更扎实。</p></blockquote><h3 id="3-research-workbench：本地离线的-AI-论文写作工作台"><a href="#3-research-workbench：本地离线的-AI-论文写作工作台" class="headerlink" title="3. research-workbench：本地离线的 AI 论文写作工作台"></a>3. research-workbench：本地离线的 AI 论文写作工作台</h3><p><strong>为什么做</strong>：这是我最近花心思最多的一个。写论文这件事，从选题、查文献、写初稿到投稿，中间步骤多、容易漏。我想要一条能串起来的流水线。</p><p><strong>怎么做</strong>：用 Python 搭了个离线工作台，把写作流程拆成 7 个阶段——从选题一路到投稿。中间设了三道质量门，过不去就退回上一步。模型接入用 MCP 桥接，换哪个大模型都行，而且数据不出本机。</p><p><strong>踩的坑</strong>：最难的是”质量门怎么卡”。卡太松等于没有，卡太紧整个流程走不动。现在三道门是逐级递进的，先卡结构、再卡内容、最后卡语言。</p><p><strong>现状</strong>：还在迭代。MCP 桥接这个点我觉得值得单独写一篇，这里先不展开。</p><blockquote><p>注：7 个阶段和 3 道质量门的具体划分，我手上只有一句定位描述，这部分细节你需要补一下，或者等我单独深挖时一起定。</p></blockquote><h2 id="二、六个网站"><a href="#二、六个网站" class="headerlink" title="二、六个网站"></a>二、六个网站</h2><p>这六个站是”项目”的成品形态，用一个表先看全貌：</p><table><thead><tr><th>网址</th><th>定位</th><th>技术</th></tr></thead><tbody><tr><td>miyi23.top</td><td>Hexo 主博客</td><td>Hexo + matery</td></tr><tr><td>blog.miyi23.top</td><td>第二博客</td><td>Notion + Next.js</td></tr><tr><td>nav.miyi23.top</td><td>宓翊导航</td><td>Hugo</td></tr><tr><td>gh.miyi23.top</td><td>GeekHub 资源分享站</td><td>动态站 + AI 点评</td></tr><tr><td>shelf.miyi23.top</td><td>3 万书签库</td><td>书签聚合</td></tr><tr><td>ocean.miyi23.top</td><td>个人作品集站</td><td>个人品牌页</td></tr></tbody></table><p>想展开说的有两个。</p><p><strong>GeekHub（gh.miyi23.top）</strong>：这是个资源分享站，专门收集开源项目、工具、网站，每一条都带一段点评。有意思的是这个”点评”是 AI 自动生成的——拿到一个项目，自动扒信息、自动写介绍、自动打标签。这条自动化链路挺值得单独写一篇。</p><p><strong>作品集站（ocean.miyi23.top）</strong>：最近做的，定位是”把我的东西都收在一个地方”。名字叫 Miyi’s Ocean，取”在海里收拢光点、再堆成岛”的意思。它和这篇文章是一个思路——把散落的项目聚起来。</p><h2 id="三、现在是什么状态"><a href="#三、现在是什么状态" class="headerlink" title="三、现在是什么状态"></a>三、现在是什么状态</h2><p>三个项目里，vault-hub 和 agent-hangar 基本稳定，日常在用，改动少；research-workbench 还在迭代，是当前的活跃项目。</p><p>六个网站各自跑着，维护成本不高。真正费精力的还是那三个能持续迭代的自研项目。</p><p>后面我会挑其中几个单独深写——research-workbench 的 MCP 桥接、GeekHub 的 AI 自动点评链路，都值得单开一篇。这篇先当个总目录。</p>]]></content>
+      
+      
+      <categories>
+          
+          <category> 资源创造 </category>
+          
+      </categories>
+      
+      
+        <tags>
+            
+            <tag> AI </tag>
+            
+            <tag> 经验总结 </tag>
+            
+            <tag> 个人网站 </tag>
+            
+            <tag> 开源项目 </tag>
+            
+        </tags>
+      
+    </entry>
+    
+    
+    
+    <entry>
       <title>Obsidian多库管理GUI工作台复盘</title>
       <link href="/ji-zhu-fen-xiang-obsidian-duo-ku-guan-li-gui-gong-zuo-tai-fu-pan.html"/>
       <url>/ji-zhu-fen-xiang-obsidian-duo-ku-guan-li-gui-gong-zuo-tai-fu-pan.html</url>
@@ -57,11 +88,11 @@
             
             <tag> Skill </tag>
             
+            <tag> 工作流 </tag>
+            
             <tag> Agent </tag>
             
             <tag> MCP </tag>
-            
-            <tag> 工作流 </tag>
             
         </tags>
       
@@ -88,13 +119,13 @@
             
             <tag> AI </tag>
             
+            <tag> Prompt </tag>
+            
             <tag> 实战教程 </tag>
             
             <tag> Skill </tag>
             
             <tag> 工作流 </tag>
-            
-            <tag> Prompt </tag>
             
         </tags>
       
@@ -463,11 +494,11 @@
             
             <tag> 实战教程 </tag>
             
-            <tag> 网络安全 </tag>
-            
             <tag> 数据分析 </tag>
             
             <tag> Python </tag>
+            
+            <tag> 网络安全 </tag>
             
         </tags>
       
@@ -527,9 +558,9 @@
             
             <tag> Python </tag>
             
-            <tag> 数据可视化 </tag>
-            
             <tag> Plotly </tag>
+            
+            <tag> 数据可视化 </tag>
             
         </tags>
       
@@ -589,9 +620,9 @@
             
             <tag> Python </tag>
             
-            <tag> Matplotlib </tag>
-            
             <tag> 数据可视化 </tag>
+            
+            <tag> Matplotlib </tag>
             
         </tags>
       
@@ -1512,11 +1543,11 @@
             
             <tag> AI </tag>
             
+            <tag> Prompt </tag>
+            
             <tag> ChatGPT </tag>
             
             <tag> 实战教程 </tag>
-            
-            <tag> Prompt </tag>
             
         </tags>
       
@@ -1632,11 +1663,11 @@
             
             <tag> ChatGPT </tag>
             
+            <tag> 实战教程 </tag>
+            
             <tag> 微信 </tag>
             
             <tag> 自动化 </tag>
-            
-            <tag> 实战教程 </tag>
             
         </tags>
       

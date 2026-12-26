@@ -1555,6 +1555,13 @@ table tr:nth-child(2n), thead {
     box-shadow: 0 4px 6px rgba(50, 50, 93, .21), 0 2px 3px rgba(0, 0, 0, .1);
 }
 
+#aboutme .social-link a .x-logo {
+    display: inline-block;
+    vertical-align: middle;
+    line-height: 1;
+    margin-top: -2px;
+}
+
 .profile .avatar-img {
     max-width: 160px;
     width: 100%;
